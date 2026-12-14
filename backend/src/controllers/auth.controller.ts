@@ -9,6 +9,10 @@ function getRefreshToken(request: Parameters<RequestHandler>[0]): string | undef
   return typeof token === 'string' ? token : undefined;
 }
 
+export function getRefreshCookieSameSite(isProduction: boolean): 'lax' | 'none' {
+  return isProduction ? 'none' : 'lax';
+}
+
 function setRefreshCookie(
   response: Parameters<RequestHandler>[1],
   token: string,
@@ -16,7 +20,7 @@ function setRefreshCookie(
   response.cookie('refreshToken', token, {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: getRefreshCookieSameSite(env.NODE_ENV === 'production'),
     path: '/api/auth',
     maxAge: parseDurationMs(env.JWT_REFRESH_EXPIRES_IN),
   });
@@ -26,7 +30,7 @@ function clearRefreshCookie(response: Parameters<RequestHandler>[1]): void {
   response.clearCookie('refreshToken', {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: getRefreshCookieSameSite(env.NODE_ENV === 'production'),
     path: '/api/auth',
   });
 }

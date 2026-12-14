@@ -39,6 +39,7 @@ import {
   salarySlipSchema,
 } from '../src/validators/hr.validator.js';
 import { parseDurationMs } from '../src/utils/tokens.js';
+import { getRefreshCookieSameSite } from '../src/controllers/auth.controller.js';
 
 describe('authentication validation', () => {
   it('normalizes email addresses', () => {
@@ -69,6 +70,16 @@ describe('authentication validation', () => {
         password: 'password123',
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('refresh cookie configuration', () => {
+  it('uses a cross-site cookie policy in production', () => {
+    expect(getRefreshCookieSameSite(true)).toBe('none');
+  });
+
+  it('keeps local development cookies compatible with localhost', () => {
+    expect(getRefreshCookieSameSite(false)).toBe('lax');
   });
 });
 
