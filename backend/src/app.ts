@@ -19,6 +19,12 @@ app.use(
 );
 app.use(cookieParser());
 app.use(express.json({ limit: '1mb' }));
+app.get('/', (_request, response) => {
+  response.json({
+    success: true,
+    message: 'CRM backend is running',
+  });
+});
 app.use('/api', apiRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
