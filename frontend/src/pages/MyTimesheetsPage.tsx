@@ -228,7 +228,7 @@ function daySatisfiesNextLock(
 
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (
-    <Stack direction="row" spacing={1} alignItems="center">
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
       <Box
         sx={{
           width: 12,
@@ -649,10 +649,9 @@ export function MyTimesheetsPage() {
 
       <Stack
         direction="row"
-        flexWrap="wrap"
         useFlexGap
         spacing={1.5}
-        sx={{ mb: 2 }}
+        sx={{ mb: 2, flexWrap: 'wrap' }}
       >
         {monthWeeks.map((monday, index) => {
           const active = toIsoDateLocal(monday) === toIsoDateLocal(weekMonday);
@@ -669,7 +668,11 @@ export function MyTimesheetsPage() {
             >
               <CardActionArea onClick={() => setWeekMonday(monday)}>
                 <CardContent sx={{ py: 1.25, px: 1.5, '&:last-child': { pb: 1.25 } }}>
-                  <Typography variant="subtitle2" fontWeight={700} color={active ? 'primary.main' : 'text.primary'}>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ fontWeight: 700 }}
+                    color={active ? 'primary.main' : 'text.primary'}
+                  >
                     Week {index + 1}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.3 }}>
@@ -693,7 +696,7 @@ export function MyTimesheetsPage() {
             <CardContent sx={{ py: 1.25, px: 1.5, '&:last-child': { pb: 1.25 } }}>
               <Typography
                 variant="subtitle2"
-                fontWeight={700}
+                sx={{ fontWeight: 700 }}
                 color={selectedWeekIsCurrent ? 'success.main' : 'text.primary'}
               >
                 Current Week
@@ -709,13 +712,15 @@ export function MyTimesheetsPage() {
       <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 }, mb: 2, borderRadius: 2 }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'stretch', sm: 'center' }}
           spacing={1}
-          sx={{ mb: 2 }}
+          sx={{
+            mb: 2,
+            justifyContent: 'space-between',
+            alignItems: { xs: 'stretch', sm: 'center' },
+          }}
         >
           <Box>
-            <Typography variant="subtitle1" fontWeight={700}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
               {MONTH_OPTIONS[month]?.label} {year} · Week {selectedWeekIndex + 1}
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -723,7 +728,7 @@ export function MyTimesheetsPage() {
               {selectedWeekIsCurrent ? ' · Current week' : ''}
             </Typography>
           </Box>
-          <Typography variant="subtitle1" fontWeight={700} color="primary.main">
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }} color="primary.main">
             Total Hours: {totalHours.toFixed(2)}
           </Typography>
         </Stack>
@@ -795,7 +800,11 @@ export function MyTimesheetsPage() {
                     statusNode = <StatusChip value="LEAVE" />;
                   } else if (day.isNonWorking) {
                     statusNode = (
-                      <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ fontWeight: 600 }}
+                      >
                         Non Working Day
                       </Typography>
                     );
@@ -901,7 +910,11 @@ export function MyTimesheetsPage() {
                             : '0.00'}
                       </TableCell>
                       <TableCell sx={{ minWidth: 220 }}>
-                        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                        <Stack
+                          direction="row"
+                          spacing={1}
+                          sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+                        >
                           {statusNode}
                           {!locked ? (
                             <Button
@@ -922,7 +935,11 @@ export function MyTimesheetsPage() {
                             —
                           </Typography>
                         ) : (
-                          <Stack direction="row" spacing={1} justifyContent="flex-end">
+                          <Stack
+                            direction="row"
+                            spacing={1}
+                            sx={{ justifyContent: 'flex-end' }}
+                          >
                             <Button
                               size="small"
                               variant="outlined"
@@ -945,10 +962,8 @@ export function MyTimesheetsPage() {
 
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
-          justifyContent="space-between"
-          alignItems="center"
           spacing={1.5}
-          sx={{ mt: 2.5 }}
+          sx={{ mt: 2.5, justifyContent: 'space-between', alignItems: 'center' }}
         >
           <Button
             variant="outlined"
@@ -974,10 +989,15 @@ export function MyTimesheetsPage() {
 
         <Stack
           direction="row"
-          flexWrap="wrap"
           useFlexGap
           spacing={2}
-          sx={{ mt: 2.5, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}
+          sx={{
+            mt: 2.5,
+            pt: 2,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+            flexWrap: 'wrap',
+          }}
         >
           {LEGEND.map((item) => (
             <LegendDot key={item.label} color={item.color} label={item.label} />
@@ -995,7 +1015,7 @@ export function MyTimesheetsPage() {
 
       {isApproverRole && pendingApprovals.length > 0 ? (
         <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
-          <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5 }}>
+          <Typography variant="subtitle1" sx={{ mb: 1.5, fontWeight: 700 }}>
             Pending approvals
           </Typography>
           <TableContainer>
@@ -1019,7 +1039,11 @@ export function MyTimesheetsPage() {
                     <TableCell>{row.project}</TableCell>
                     <TableCell>{row.hours}</TableCell>
                     <TableCell align="right">
-                      <Stack direction="row" spacing={1} justifyContent="flex-end">
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{ justifyContent: 'flex-end' }}
+                      >
                         <Button
                           size="small"
                           color="success"

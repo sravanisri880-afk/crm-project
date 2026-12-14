@@ -76,17 +76,21 @@ function formatWeekRange(fromIso: string, toIso: string): string {
 
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (
-    <Stack direction="row" spacing={1} alignItems="center">
-      <Box
-        sx={{
-          width: 12,
-          height: 12,
-          borderRadius: '50%',
-          bgcolor: color,
-          flexShrink: 0,
-          boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)',
-        }}
-      />
+    <Stack
+  direction="row"
+  spacing={1}
+  sx={{ alignItems: 'center' }}
+>
+  <Box
+    sx={{
+      width: 12,
+      height: 12,
+      borderRadius: '50%',
+      bgcolor: color,
+      flexShrink: 0,
+      boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)',
+    }}
+  />
       <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
@@ -261,13 +265,14 @@ export function TimesheetApprovalsPage() {
       ) : null}
 
       <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, mb: 2, borderRadius: 2 }}>
-        <Stack
-          direction={{ xs: 'column', md: 'row' }}
+        <Stack 
+          direction={{ xs: 'column', md: 'row' }} 
           spacing={1.5}
-          alignItems={{ xs: 'stretch', md: 'center' }}
-          flexWrap="wrap"
-          useFlexGap
-        >
+          sx={{ 
+          flexWrap: 'wrap',
+          alignItems: { xs: 'stretch', md: 'center' },
+        }}
+      >
           <TextField
             select
             size="small"
@@ -323,13 +328,15 @@ export function TimesheetApprovalsPage() {
       <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 }, borderRadius: 2 }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'stretch', sm: 'center' }}
           spacing={1.5}
-          sx={{ mb: 2 }}
+          sx={{
+          mb: 2,
+          justifyContent: 'space-between',
+          alignItems: { xs: 'stretch', sm: 'center' },
+          }}
         >
           <Box>
-            <Typography variant="subtitle1" fontWeight={700}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
               Week
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -398,7 +405,7 @@ export function TimesheetApprovalsPage() {
                     return (
                       <TableRow key={row.id} hover>
                         <TableCell>
-                          <Typography variant="body2" fontWeight={600}>
+                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
                             {row.employee}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
@@ -406,7 +413,7 @@ export function TimesheetApprovalsPage() {
                           </Typography>
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2" fontWeight={600}>
+                          <Typography variant="body2" sx={{ fontWeight: 600 }}>
                             {row.project}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
@@ -446,7 +453,7 @@ export function TimesheetApprovalsPage() {
                           <Chip size="small" label={chip.label} color={chip.color} variant="outlined" />
                         </TableCell>
                         <TableCell align="right">
-                          <Stack direction="row" spacing={1} justifyContent="flex-end">
+                          <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
                             <Button
                               size="small"
                               variant="contained"
@@ -475,18 +482,26 @@ export function TimesheetApprovalsPage() {
             </Table>
           </TableContainer>
         )}
-
+        
         <Stack
-          direction="row"
-          flexWrap="wrap"
-          useFlexGap
-          spacing={2}
-          sx={{ mt: 2.5, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}
-        >
-          {LEGEND.map((item) => (
-            <LegendDot key={item.label} color={item.color} label={item.label} />
-          ))}
-        </Stack>
+  direction="row"
+  spacing={2}
+  sx={{
+    mt: 2.5,
+    pt: 2,
+    borderTop: '1px solid',
+    borderColor: 'divider',
+    flexWrap: 'wrap',
+  }}
+>
+  {LEGEND.map((item) => (
+    <LegendDot
+      key={item.label}
+      color={item.color}
+      label={item.label}
+    />
+  ))}
+</Stack>
       </Paper>
     </Box>
   );

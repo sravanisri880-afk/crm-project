@@ -14,6 +14,7 @@ interface PasswordFieldProps {
   fullWidth?: boolean;
   margin?: 'none' | 'dense' | 'normal';
   autoComplete?: string;
+  required?: boolean;
   disabled?: boolean;
 }
 
@@ -26,6 +27,7 @@ export function PasswordField({
   fullWidth,
   margin,
   autoComplete,
+  required,
   disabled,
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
@@ -41,6 +43,7 @@ export function PasswordField({
       fullWidth={fullWidth}
       margin={margin}
       autoComplete={autoComplete}
+      required={required}
       disabled={disabled}
       slotProps={{
         input: {

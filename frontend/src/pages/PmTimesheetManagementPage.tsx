@@ -172,7 +172,7 @@ function canAccessPmTimesheetManagement(role: string | undefined): boolean {
 
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (
-    <Stack direction="row" spacing={1} alignItems="center">
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
       <Box
         sx={{
           width: 12,
@@ -562,13 +562,15 @@ export function PmTimesheetManagementPage() {
       <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 }, borderRadius: 2 }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
-          justifyContent="space-between"
-          alignItems={{ xs: 'stretch', sm: 'center' }}
           spacing={1.5}
-          sx={{ mb: 2 }}
+          sx={{
+            mb: 2,
+            justifyContent: 'space-between',
+            alignItems: { xs: 'stretch', sm: 'center' },
+          }}
         >
           <Box>
-            <Typography variant="subtitle1" fontWeight={700}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
               Week
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -664,7 +666,11 @@ export function PmTimesheetManagementPage() {
                         );
                       } else if (day.isNonWorking) {
                         statusNode = (
-                          <Typography variant="caption" color="text.secondary" fontWeight={600}>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ fontWeight: 600 }}
+                          >
                             Non Working Day
                           </Typography>
                         );
@@ -760,7 +766,7 @@ export function PmTimesheetManagementPage() {
                             {hours.toFixed(2)}
                           </TableCell>
                           <TableCell>
-                            <Stack direction="row" spacing={1} alignItems="center">
+                            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                               {statusNode}
                               {editable && (draft.project || draft.login || draft.timesheetId) ? (
                                 <Button
@@ -782,7 +788,7 @@ export function PmTimesheetManagementPage() {
               </TableContainer>
             )}
 
-            <Stack direction="row" justifyContent="flex-end" sx={{ mt: 2.5 }}>
+            <Stack direction="row" sx={{ mt: 2.5, justifyContent: 'flex-end' }}>
               <Button
                 variant="contained"
                 size="large"
@@ -795,10 +801,15 @@ export function PmTimesheetManagementPage() {
 
             <Stack
               direction="row"
-              flexWrap="wrap"
               useFlexGap
               spacing={2}
-              sx={{ mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}
+              sx={{
+                mt: 2,
+                pt: 2,
+                borderTop: '1px solid',
+                borderColor: 'divider',
+                flexWrap: 'wrap',
+              }}
             >
               <LegendDot color="#9e9e9e" label="Non Working Day" />
               <LegendDot color="#ef6c00" label="Pending Approval" />
@@ -859,7 +870,7 @@ export function PmTimesheetManagementPage() {
                         return (
                           <TableRow key={row.id} hover>
                             <TableCell>
-                              <Typography variant="body2" fontWeight={600}>
+                              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                                 {row.employee}
                               </Typography>
                               <Typography variant="caption" color="text.secondary">
@@ -867,7 +878,7 @@ export function PmTimesheetManagementPage() {
                               </Typography>
                             </TableCell>
                             <TableCell>
-                              <Typography variant="body2" fontWeight={600}>
+                              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                                 {row.project}
                               </Typography>
                               <Typography variant="caption" color="text.secondary">
@@ -905,7 +916,11 @@ export function PmTimesheetManagementPage() {
                               />
                             </TableCell>
                             <TableCell align="right">
-                              <Stack direction="row" spacing={1} justifyContent="flex-end">
+                              <Stack
+                                direction="row"
+                                spacing={1}
+                                sx={{ justifyContent: 'flex-end' }}
+                              >
                                 <Button
                                   size="small"
                                   variant="contained"
@@ -937,10 +952,15 @@ export function PmTimesheetManagementPage() {
 
             <Stack
               direction="row"
-              flexWrap="wrap"
               useFlexGap
               spacing={2}
-              sx={{ mt: 2.5, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}
+              sx={{
+                mt: 2.5,
+                pt: 2,
+                borderTop: '1px solid',
+                borderColor: 'divider',
+                flexWrap: 'wrap',
+              }}
             >
               <LegendDot color="#ef6c00" label="Pending Approval" />
               <LegendDot color="#2e7d32" label="Approved" />
