@@ -2933,6 +2933,10 @@ function ListModuleBody({ moduleId }: ListModulePageProps) {
                           return next;
                         });
                       }}
+                      onBlur={(event) => {
+                        const value = event.target.value;
+                        setForm((current) => ({ ...current, [field.name]: value }));
+                      }}
                       fullWidth
                       margin="normal"
                       required={isRequired}
