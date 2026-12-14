@@ -2496,6 +2496,7 @@ function ListModuleBody({ moduleId }: ListModulePageProps) {
       try {
         const payload =
           liveApi === 'tickets' &&
+          mode === 'edit' &&
           (userRole === AppRole.EMPLOYEE ||
             userRole === AppRole.SALES_EXECUTIVE)
             ? { status: form.status ?? '' }
