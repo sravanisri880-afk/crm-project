@@ -75,7 +75,7 @@ cp .env.example .env
 | Variable | Description |
 | --- | --- |
 | `PORT` | Backend HTTP port (default `5000`) |
-| `NODE_ENV` | `development`, `test`, or `production` |
+| `NODE_ENV` | `development`, `test`, `production`, or Vercel `preview` |
 | `MONGODB_URI` | MongoDB connection string |
 | `CORS_ORIGIN` | Comma-separated frontend origins allowed by CORS |
 | `VITE_API_URL` | Frontend Axios base URL |

@@ -2,7 +2,13 @@ import 'dotenv/config';
 import { z } from 'zod';
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z
+    .preprocess(
+      (value) => (typeof value === 'string' ? value.toLowerCase() : value),
+      z.enum(['development', 'test', 'production', 'preview']),
+    )
+    .default('development')
+    .transform((value) => (value === 'preview' ? 'production' : value)),
   PORT: z.coerce.number().int().positive().default(5000),
   DATABASE_URL: z.string().optional(),
   DIRECT_URL: z.string().optional(),
