@@ -1,0 +1,831 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  SALES_MANAGER
+  SALES_EXECUTIVE
+  HR_MANAGER
+  RECRUITER
+  PROJECT_MANAGER
+  FINANCE_MANAGER
+  SUPPORT_AGENT
+  EMPLOYEE
+  CLIENT
+}
+
+model User {
+  id                          String               @id @default(cuid())
+  userCode                    String               @unique
+  firstName                   String
+  lastName                    String
+  email                       String               @unique
+  phone                       String
+  designation                 String
+  role                        UserRole
+  status                      String
+  passwordHash                String
+  emailVerified               Boolean              @default(false)
+  lastLogin                   DateTime?
+  createdAt                   DateTime             @default(now())
+  updatedAt                   DateTime             @updatedAt
+  employeeProfile             EmployeeProfile?
+  refreshTokens               RefreshToken[]
+  passwordResetTokens         PasswordResetToken[]
+  ownedLeads                  Lead[]               @relation("LeadOwner")
+  ownedCustomers              Customer[]           @relation("CustomerOwner")
+  ownedOpportunities          Opportunity[]        @relation("OpportunityOwner")
+  ownedFollowUps              FollowUp[]           @relation("FollowUpOwner")
+  ownedQuotations             Quotation[]          @relation("QuotationOwner")
+  managedProjects             Project[]            @relation("ProjectManager")
+  assignedTasks               Task[]               @relation("TaskAssignee")
+  taskAssignments             TaskAssignment[]     @relation("TaskAssignmentAssignee")
+  expenses                    Expense[]            @relation("ExpenseSubmittedBy")
+  departmentHeads             Department[]         @relation("DepartmentHead")
+  ticketsCreated              Ticket[]             @relation("TicketCreatedBy")
+  ticketsAgent                Ticket[]             @relation("TicketAgent")
+  ticketAssignmentsAgent      TicketAssignment[]   @relation("TicketAssignmentAgent")
+  ticketAssignmentsAssignedBy TicketAssignment[]   @relation("TicketAssignmentAssignedBy")
+  policiesOwned               Policy[]             @relation("PolicyOwner")
+
+  @@map("users")
+}
+
+model EmployeeProfile {
+  id                String             @id @default(cuid())
+  employeeCode      String             @unique
+  userId            String             @unique
+  departmentId      String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department        Department         @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  attendance        Attendance[]
+  leaveRequests     LeaveRequest[]
+  salarySlips       SalarySlip[]
+  timesheets        Timesheet[]
+  assetAssignments  AssetAssignment[]
+  ticketsAssigned   Ticket[]           @relation("TicketAssignedTo")
+  ticketAssignments TicketAssignment[] @relation("TicketAssignmentEmployee")
+
+  @@index([departmentId])
+  @@map("employee_profiles")
+}
+
+model Department {
+  id          String            @id @default(cuid())
+  code        String            @unique
+  name        String            @unique
+  headId      String?
+  budget      Decimal
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  head        User?             @relation("DepartmentHead", fields: [headId], references: [id], onDelete: SetNull)
+  employees   EmployeeProfile[]
+  jobPostings JobPosting[]
+
+  @@index([headId])
+  @@map("departments")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Lead {
+  id                String    @id @default(cuid())
+  leadCode          String    @unique
+  name              String
+  contactPerson     String?
+  company           String
+  companyName       String?
+  email             String?
+  phone             String?
+  website           String?
+  industry          String?
+  location          String?
+  source            String
+  customerId        String?
+  ownerId           String
+  status            String
+  priority          String?
+  expectedValue     Decimal
+  nextFollowUp      DateTime?
+  notes             String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  customer          Customer? @relation("LeadCustomer", fields: [customerId], references: [id], onDelete: SetNull)
+  owner             User      @relation("LeadOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  convertedCustomer Customer? @relation("LeadConversion")
+
+  @@index([ownerId])
+  @@index([customerId])
+  @@index([status])
+  @@map("leads")
+}
+
+model Customer {
+  id                  String        @id @default(cuid())
+  customerCode        String        @unique
+  name                String
+  industry            String
+  city                String
+  country             String?
+  website             String?
+  ownerId             String
+  arr                 Decimal
+  status              String
+  convertedFromLeadId String?       @unique
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  owner               User          @relation("CustomerOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  convertedFromLead   Lead?         @relation("LeadConversion", fields: [convertedFromLeadId], references: [id], onDelete: SetNull)
+  leads               Lead[]        @relation("LeadCustomer")
+  opportunities       Opportunity[]
+  quotations          Quotation[]
+  invoices            Invoice[]
+  offers              Offer[]
+  Project             Project[]
+
+  @@index([ownerId])
+  @@index([status])
+  @@index([name])
+  @@map("customers")
+}
+
+model Opportunity {
+  id              String   @id @default(cuid())
+  opportunityCode String   @unique
+  name            String
+  customerId      String
+  amount          Decimal
+  close           DateTime
+  ownerId         String
+  stage           String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  customer        Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  owner           User     @relation("OpportunityOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+  @@index([ownerId])
+  @@index([stage])
+  @@map("opportunities")
+}
+
+model FollowUp {
+  id           String   @id @default(cuid())
+  activityCode String   @unique
+  subject      String
+  related      String
+  relatedType  String?
+  relatedId    String?
+  type         String
+  due          DateTime
+  ownerId      String
+  status       String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  owner        User     @relation("FollowUpOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([ownerId])
+  @@index([relatedType, relatedId])
+  @@index([status])
+  @@map("follow_ups")
+}
+
+model Quotation {
+  id              String   @id @default(cuid())
+  quotationNumber String   @unique
+  customerId      String
+  amount          Decimal
+  valid           DateTime
+  ownerId         String
+  status          String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  customer        Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  owner           User     @relation("QuotationOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+  @@index([ownerId])
+  @@index([status])
+  @@map("quotations")
+}
+
+model Project {
+  id          String      @id @default(cuid())
+  projectCode String      @unique
+  name        String
+  customerId  String
+  managerId   String
+  health      String
+  end         DateTime
+  status      String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  customer    Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  manager     User        @relation("ProjectManager", fields: [managerId], references: [id], onDelete: Restrict)
+  tasks       Task[]
+  milestones  Milestone[]
+  timesheets  Timesheet[]
+  tickets     Ticket[]
+  slaPolicies SlaPolicy[]
+
+  @@index([customerId])
+  @@index([managerId])
+  @@index([status])
+  @@map("projects")
+}
+
+model Task {
+  id          String           @id @default(cuid())
+  taskCode    String           @unique
+  title       String
+  projectId   String
+  assigneeId  String?
+  priority    String
+  due         DateTime
+  status      String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  assignee    User?            @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  assignments TaskAssignment[]
+
+  @@index([projectId])
+  @@index([assigneeId])
+  @@index([status])
+  @@map("tasks")
+}
+
+model TaskAssignment {
+  id             String   @id @default(cuid())
+  assignmentCode String   @unique
+  taskId         String
+  assigneeId     String
+  role           String
+  allocated      Decimal
+  weekStart      DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  task           Task     @relation(fields: [taskId], references: [id], onDelete: Restrict)
+  assignee       User     @relation("TaskAssignmentAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+
+  @@index([taskId])
+  @@index([assigneeId])
+  @@index([weekStart])
+  @@map("task_assignments")
+}
+
+model Milestone {
+  id            String   @id @default(cuid())
+  milestoneCode String   @unique
+  name          String
+  projectId     String
+  due           DateTime
+  status        String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([projectId])
+  @@index([status])
+  @@map("milestones")
+}
+
+model Timesheet {
+  id            String          @id @default(cuid())
+  timesheetCode String          @unique
+  employeeId    String
+  projectId     String
+  date          DateTime
+  login         String?
+  logout        String?
+  hours         Decimal?
+  status        String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  employee      EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  project       Project         @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@unique([employeeId, projectId, date])
+  @@index([projectId])
+  @@index([status])
+  @@map("timesheets")
+}
+
+model Attendance {
+  id         String          @id @default(cuid())
+  code       String          @unique
+  employeeId String
+  date       DateTime
+  checkIn    String
+  checkOut   String
+  status     String
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  employee   EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@unique([employeeId, date])
+  @@index([status])
+  @@map("attendance")
+}
+
+model LeaveRequest {
+  id         String          @id @default(cuid())
+  code       String          @unique
+  employeeId String
+  type       String
+  from       DateTime
+  to         DateTime
+  status     String
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  employee   EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId])
+  @@index([status])
+  @@map("leave_requests")
+}
+
+model PayrollRun {
+  id            String       @id @default(cuid())
+  code          String       @unique
+  period        String
+  employeeCount Int
+  gross         Decimal
+  net           Decimal
+  status        String
+  runAt         DateTime
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  salarySlips   SalarySlip[]
+
+  @@index([period])
+  @@index([status])
+  @@map("payroll_runs")
+}
+
+model SalarySlip {
+  id           String          @id @default(cuid())
+  code         String          @unique
+  employeeId   String
+  period       String
+  payrollRunId String?
+  net          Decimal
+  gross        Decimal
+  status       String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  employee     EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  payrollRun   PayrollRun?     @relation(fields: [payrollRunId], references: [id], onDelete: SetNull)
+
+  @@index([employeeId])
+  @@index([payrollRunId])
+  @@index([period])
+  @@map("salary_slips")
+}
+
+model JobPosting {
+  id             String     @id @default(cuid())
+  code           String     @unique
+  title          String
+  departmentId   String
+  openings       Int
+  applicantCount Int        @default(0)
+  status         String
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  department     Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+
+  @@index([departmentId])
+  @@index([status])
+  @@map("job_postings")
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  invoiceNumber String   @unique
+  customerId    String
+  amount        Decimal
+  due           DateTime
+  status        String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  customer      Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+  @@index([status])
+  @@map("invoices")
+}
+
+model ChartAccount {
+  id        String         @id @default(cuid())
+  code      String         @unique
+  name      String
+  type      String
+  parentId  String?
+  status    String         @default("ACTIVE")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  parent    ChartAccount?  @relation("ChartAccountHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children  ChartAccount[] @relation("ChartAccountHierarchy")
+
+  @@index([parentId])
+  @@index([type])
+  @@index([status])
+  @@map("chart_accounts")
+}
+
+model Vendor {
+  id          String        @id @default(cuid())
+  vendorCode  String        @unique
+  name        String
+  email       String
+  phone       String
+  status      String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  purchases   Purchase[]
+  maintenance Maintenance[]
+  warranties  Warranty[]
+
+  @@index([name])
+  @@map("vendors")
+}
+
+model Purchase {
+  id        String   @id @default(cuid())
+  poNumber  String   @unique
+  vendorId  String
+  item      String
+  amount    Decimal
+  status    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+
+  @@index([vendorId])
+  @@index([status])
+  @@map("purchases")
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  paymentNumber String   @unique
+  party         String
+  type          String
+  method        String?
+  amount        Decimal
+  status        String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([party])
+  @@index([status])
+  @@map("payments")
+}
+
+model Expense {
+  id            String   @id @default(cuid())
+  expenseCode   String   @unique
+  category      String
+  submittedById String
+  amount        Decimal
+  status        String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  submittedBy   User     @relation("ExpenseSubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
+
+  @@index([submittedById])
+  @@index([status])
+  @@map("expenses")
+}
+
+model BankAccount {
+  id        String   @id @default(cuid())
+  bankCode  String   @unique
+  account   String
+  type      String
+  balance   Decimal
+  status    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@map("bank_accounts")
+}
+
+model Ticket {
+  id           String             @id @default(cuid())
+  ticketNumber String             @unique
+  subject      String
+  description  String
+  projectId    String
+  assignedToId String?
+  agentId      String?
+  createdById  String
+  priority     String
+  status       String
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  project      Project            @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  assignedTo   EmployeeProfile?   @relation("TicketAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  agent        User?              @relation("TicketAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  createdBy    User               @relation("TicketCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  assignments  TicketAssignment[]
+  slaPolicies  SlaPolicy[]
+
+  @@index([projectId])
+  @@index([assignedToId])
+  @@index([agentId])
+  @@index([createdById])
+  @@index([status])
+  @@map("tickets")
+}
+
+model TicketAssignment {
+  id             String          @id @default(cuid())
+  assignmentCode String          @unique
+  ticketId       String
+  employeeId     String
+  agentId        String
+  description    String
+  assignedById   String
+  assignedDate   DateTime
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  ticket         Ticket          @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  employee       EmployeeProfile @relation("TicketAssignmentEmployee", fields: [employeeId], references: [id], onDelete: Restrict)
+  agent          User            @relation("TicketAssignmentAgent", fields: [agentId], references: [id], onDelete: Restrict)
+  assignedBy     User            @relation("TicketAssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([employeeId])
+  @@index([agentId])
+  @@index([assignedById])
+  @@map("ticket_assignments")
+}
+
+model SlaPolicy {
+  id                   String   @id @default(cuid())
+  slaCode              String   @unique
+  ticketId             String
+  projectId            String
+  priority             String
+  firstResponseMinutes Int
+  resolutionMinutes    Int
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  ticket               Ticket   @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  project              Project  @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId])
+  @@index([projectId, priority])
+  @@map("sla_policies")
+}
+
+model Asset {
+  id          String            @id @default(cuid())
+  assetTag    String            @unique
+  name        String
+  type        String
+  serial      String            @unique
+  status      String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  assignments AssetAssignment[]
+  maintenance Maintenance[]
+  warranties  Warranty[]
+
+  @@index([status])
+  @@map("assets")
+}
+
+model AssetAssignment {
+  id             String          @id @default(cuid())
+  assignmentCode String          @unique
+  assetId        String
+  employeeId     String
+  from           DateTime
+  until          DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  asset          Asset           @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  employee       EmployeeProfile @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@index([assetId])
+  @@index([employeeId])
+  @@map("asset_assignments")
+}
+
+model Maintenance {
+  id              String   @id @default(cuid())
+  maintenanceCode String   @unique
+  assetId         String
+  vendorId        String?
+  due             DateTime
+  status          String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  asset           Asset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  vendor          Vendor?  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+
+  @@index([assetId])
+  @@index([vendorId])
+  @@index([status])
+  @@map("maintenance")
+}
+
+model Warranty {
+  id           String   @id @default(cuid())
+  warrantyCode String   @unique
+  assetId      String
+  vendorId     String?
+  expires      DateTime
+  status       String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  asset        Asset    @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  vendor       Vendor?  @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+
+  @@index([assetId])
+  @@index([vendorId])
+  @@index([status])
+  @@map("warranties")
+}
+
+model License {
+  id          String   @id @default(cuid())
+  licenseCode String   @unique
+  name        String
+  seats       Int
+  used        Int
+  renews      DateTime
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@map("licenses")
+}
+
+model Contract {
+  id           String   @id @default(cuid())
+  documentCode String   @unique
+  name         String
+  party        String
+  type         String?
+  expires      DateTime
+  status       String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+  @@map("contracts")
+}
+
+model Policy {
+  id           String   @id @default(cuid())
+  documentCode String   @unique
+  name         String
+  ownerId      String
+  status       String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  owner        User     @relation("PolicyOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([ownerId])
+  @@index([status])
+  @@map("policies")
+}
+
+model Offer {
+  id           String   @id @default(cuid())
+  documentCode String   @unique
+  name         String
+  customerId   String
+  amount       Decimal
+  status       String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([customerId])
+  @@index([status])
+  @@map("offers")
+}
+
+model CustomField {
+  id        String   @id @default(cuid())
+  fieldCode String   @unique
+  module    String
+  name      String
+  fieldKey  String
+  type      String
+  required  Boolean
+  options   Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([module, fieldKey])
+  @@index([module])
+  @@map("custom_fields")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  entity    String
+  at        DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@index([actor])
+  @@index([entity])
+  @@index([at])
+  @@map("audit_logs")
+}
+
+model RolePermission {
+  id        String   @id @default(cuid())
+  role      UserRole
+  module    String
+  canRead   Boolean  @default(true)
+  canWrite  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([role, module])
+  @@index([role])
+  @@map("role_permissions")
+}
+
+model Workflow {
+  id          String   @id @default(cuid())
+  workflowCode String  @unique
+  name        String
+  description String?
+  steps       Json
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@map("workflows")
+}
+
+model Integration {
+  id          String   @id @default(cuid())
+  integrationCode String @unique
+  name        String
+  description String
+  url         String
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@map("integrations")
+}
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}
