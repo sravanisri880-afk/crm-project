@@ -22,3 +22,5 @@ app.use(express.json({ limit: '1mb' }));
 app.use('/api', apiRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
+
+export default app;
